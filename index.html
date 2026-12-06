@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-layout="mobile" data-theme="ios18"
+      data-appearance="light" data-color-mode="light">
+<head>
+<meta charset="utf-8">
+<title>SF Symbols 8</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Browse, search and copy 7,151 SF Symbols.">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SF Symbols">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- Theme metadata is synchronous so the correct layout and visual tokens are
+     selected before the application body is parsed. -->
+<script src="js/theme/catalog.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" id="app-layout-stylesheet" href="css/layouts/mobile.css">
+<script src="js/theme/bootstrap.js"></script>
+<!-- The symbol sheet is injected by sheet-loader.js, which only runs once every
+     module has been fetched. Preloading starts the 8 MB download now, alongside
+     the module graph, instead of after it. -->
+<link rel="preload" href="linked-icon-sheets/sf-symbols-8.js" as="script">
+</head>
+<body>
+<!-- Fixed bands iOS 26+ colors its status bar and Safari's bottom toolbar area from; without them iOS blurs the top or freezes the color (see css/components/system-bars.css). Keep them the first children of <body>. -->
+<div class="status-band" aria-hidden="true"></div>
+<div class="bottom-band" aria-hidden="true"></div>
+
+<!-- Shown until the icon sheet has loaded and indexed. -->
+<div id="boot" class="boot">
+  <div class="boot__spinner" aria-hidden="true"></div>
+  <p class="boot__label" id="boot-label">Loading icons</p>
+  <p class="boot__error" id="boot-error" hidden></p>
+</div>
+
+<!-- Home: category list -->
+<section class="view" id="view-home" hidden>
+  <header class="nav nav--large">
+    <div class="nav__titlebar">
+      <h1 class="nav__title">SF Symbols</h1>
+      <div class="nav__actions">
+        <!-- Each bar button carries both a glyph and a word, and a theme
+             shows one and hides the other: a 2012 bar spelled these two
+             controls out where a modern one draws them. The word repeats the
+             aria-label, so the accessible name is the same either way. -->
+        <button class="nav__settings" id="mobile-settings-open" type="button"
+                aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"
+                aria-controls="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span class="nav__btn-label">Settings</span>
+        </button>
+        <button class="nav__info" id="info-open" type="button" aria-label="About">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span class="nav__btn-label">About</span>
+        </button>
+      </div>
+    </div>
+    <p class="nav__subtitle" id="home-subtitle"></p>
+  </header>
+  <div class="scroll scroll--autohide scroll--edge-fade" id="home-scroll">
+    <div class="groups" id="category-groups"></div>
+    <footer class="credits"><span class="credits__text">SF Symbols is a trademark of Apple Inc.</span></footer>
+  </div>
+</section>
+
+<!-- Grid: one category's icons -->
+<section class="view" id="view-grid" hidden>
+  <!-- Left-edge grab zone for the interactive back gesture. Sits over the
+       grid's gutter so it never covers an icon. -->
+  <div class="edge-back" id="edge-back" aria-hidden="true"></div>
+  <header class="nav">
+    <!-- Back and the category name form the upper header row. The wrapper is
+         `contents` in themes that keep the original stacked title treatment. -->
+    <div class="nav__toprow">
+      <button class="nav__back" id="grid-back" type="button">
+        <!-- The leading arrowhead of a bar-theme Back button. Drawn, not
+             typeset: a beveled theme needs three separately clipped copies of
+             the wedge and a pseudo-element pair is one short. Flat themes hide
+             it and use the chevron instead. -->
+        <span class="nav__back-head" aria-hidden="true"></span>
+        <svg class="nav__chevron" viewBox="0 0 24 24" aria-hidden="true"></svg>
+        <span>Categories</span>
+      </button>
+      <div class="nav__titlerow">
+        <h2 class="nav__heading" id="grid-title"></h2>
+        <p class="nav__count" id="grid-count"></p>
+      </div>
+    </div>
+    <div class="nav__searchrow">
+      <div class="searchbar">
+        <svg class="searchbar__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+        <input class="searchbar__input" id="search-input" type="search"
+               placeholder="Search" aria-label="Search symbols"
+               autocomplete="off" autocorrect="off"
+               autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        <button class="searchbar__clear" id="search-clear" type="button" hidden aria-label="Clear search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+        </button>
+      </div>
+      <!-- The Cancel button a 2012 UISearchBar grew beside its field while
+           editing. mobile-search-header.js shows it, and only in a theme whose
+           shelf is a row of its own; everywhere else it stays hidden. -->
+      <button class="nav__search-cancel" id="search-cancel" type="button" hidden>Cancel</button>
+    </div>
+    <!-- Grid density. Desktop only; the phone grid is fixed at six columns. -->
+    <div class="zoom" id="zoom">
+      <button class="zoom__step" id="zoom-smaller" type="button" aria-label="Smaller icons">
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+      <input class="zoom__slider" id="zoom-slider" type="range"
+             step="1" aria-label="Icons per row">
+      <button class="zoom__step" id="zoom-larger" type="button" aria-label="Larger icons">
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="scroll" id="grid-scroll">
+    <div class="grid" id="grid-sizer">
+      <div class="grid__cells" id="grid-cells"></div>
+    </div>
+    <!-- Before the credit, so an empty grid still ends with it, as the list
+         does. -->
+    <div class="empty" id="grid-empty" hidden>
+      <p class="empty__title" id="empty-title"></p>
+      <button class="empty__action" id="empty-action" type="button" hidden></button>
+    </div>
+    <footer class="credits"><span class="credits__text">SF Symbols is a trademark of Apple Inc.</span></footer>
+  </div>
+  <!-- The same editing state darkens the grid until something is typed; a tap
+       on it ends the search. It lies under the header, so the shelf needs no
+       measuring to stay clear of it. -->
+  <div class="search-dim" id="search-dim" hidden></div>
+</section>
+
+<!-- Icon detail -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__scrim" id="modal-scrim"></div>
+  <!-- Desktop inspector only. Matches the grid pane's toolbar. -->
+  <header class="inspector-toolbar" id="inspector-toolbar">
+    <div class="inspector-toolbar__history" aria-label="Icon history navigation">
+      <button class="inspector-toolbar__history-button" id="history-back" type="button"
+              aria-label="Back in icon history" title="Back (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+      <button class="inspector-toolbar__history-button" id="history-forward" type="button"
+              aria-label="Forward in icon history" title="Forward (Ctrl+Shift+Z or Ctrl+Y)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <button class="inspector-toolbar__settings" id="settings-open" type="button"
+            aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+    </button>
+  </header>
+  <div class="modal__panel" id="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="modal__grabber" aria-hidden="true"></div>
+    <button class="modal__close" id="modal-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+    </button>
+
+    <!-- Shown in the desktop inspector before anything is picked. -->
+    <div class="inspector-empty" id="inspector-empty" hidden>
+      <svg class="inspector-empty__glyph" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      <p class="inspector-empty__text">Select a symbol</p>
+    </div>
+
+    <div id="modal-body">
+      <div class="preview" id="modal-preview"></div>
+      <!-- The copy button is the desktop inspector's. It sits inline after
+           the name's last character, so it trails a wrapped name too. -->
+      <p class="modal__name"><span id="modal-name"></span><button class="name-copy" id="btn-copy-name" type="button" aria-label="Copy name" title="Copy name">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+        </button></p>
+
+      <div class="segmented" id="modal-variants" hidden>
+        <button class="segmented__option" id="variant-outline" type="button" aria-pressed="false">Outline</button>
+        <button class="segmented__option" id="variant-fill" type="button" aria-pressed="false">Filled</button>
+      </div>
+
+      <div class="modal__actions">
+        <button class="btn btn--primary" id="btn-copy" type="button">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="btn-copy-label">Copy SVG</span>
+        </button>
+        <button class="btn btn--icon" id="btn-share" type="button" aria-label="Save as SVG file">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span class="btn__desktop-label">Save</span>
+        </button>
+        <button class="btn btn--star" id="btn-favorite" type="button" aria-pressed="false">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="btn-favorite-label">Favorite</span>
+        </button>
+      </div>
+
+      <p class="modal__hint" id="copy-hint" role="status"></p>
+
+      <!-- Desktop inspector only. The tile well is the one part of the pane
+           that scrolls. -->
+      <section class="related inspector-section" id="modal-related" hidden aria-labelledby="related-title related-count">
+        <div class="inspector-section__header">
+          <h2 class="inspector-section__title" id="related-title">Related</h2>
+          <span class="inspector-section__count" id="related-count"></span>
+        </div>
+        <div class="related__well scroll scroll--autohide" id="related-scroll">
+          <div class="related__grid" id="related-list"></div>
+        </div>
+      </section>
+
+      <!-- The title is the desktop inspector's; the phone shows the chips alone. -->
+      <section class="inspector-section" aria-labelledby="categories-title categories-count">
+        <div class="inspector-section__header">
+          <h2 class="inspector-section__title" id="categories-title">Categories</h2>
+          <span class="inspector-section__count" id="categories-count"></span>
+        </div>
+        <div class="chips" id="modal-categories"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Info alert. Its rows come from js/version.js. -->
+<div class="alert" id="info" hidden>
+  <div class="alert__scrim" id="info-scrim"></div>
+  <div class="alert__panel" role="alertdialog" aria-modal="true" aria-labelledby="info-title">
+    <h2 class="alert__title" id="info-title">About</h2>
+    <div class="alert__rows" id="info-rows"></div>
+    <button class="alert__ok" id="info-ok" type="button">OK</button>
+  </div>
+</div>
+
+<!-- App settings: a desktop toolbar popover and a phone bottom sheet, both
+     populated from the layout-aware theme catalog. -->
+<div class="settings-scrim" id="settings-scrim" hidden></div>
+<div class="settings" id="settings" role="dialog" aria-label="Settings" hidden>
+  <section class="settings__section" aria-labelledby="settings-theme-title">
+    <h2 class="settings__caption" id="settings-theme-title">Theme</h2>
+    <div class="settings__themes" id="settings-themes"></div>
+  </section>
+  <section class="settings__section" aria-labelledby="settings-appearance-title">
+    <h2 class="settings__caption" id="settings-appearance-title">Appearance</h2>
+    <div class="settings__appearances" id="settings-appearances"></div>
+  </section>
+  <section class="settings__section" aria-labelledby="settings-history-title">
+    <h2 class="settings__caption" id="settings-history-title">History</h2>
+    <div class="settings__history-row">
+      <label class="settings__retention" for="settings-history-retention">
+        <span>Keep history</span>
+        <select class="settings__retention-select" id="settings-history-retention"></select>
+      </label>
+      <button class="settings__history-clear" id="settings-clear-history" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+        <span id="settings-clear-history-label" aria-live="polite">Clear History</span>
+      </button>
+    </div>
+  </section>
+  <button class="settings__done" id="settings-close" type="button">Done</button>
+</div>
+
+<!-- Search words: a hidden developer view, opened by double-clicking the
+     inspector's Categories caption. Its sections come from js/ui/words-dialog.js. -->
+<div class="alert words" id="words" hidden>
+  <div class="alert__scrim" id="words-scrim"></div>
+  <div class="alert__panel words__panel" role="dialog" aria-modal="true" aria-labelledby="words-title" aria-describedby="words-name">
+    <h2 class="alert__title words__title" id="words-title">Search Words</h2>
+    <p class="words__name" id="words-name"></p>
+    <div class="words__body scroll scroll--autohide" id="words-body"></div>
+    <button class="alert__ok words__done" id="words-done" type="button">Done</button>
+  </div>
+</div>
+
+<!-- Fallback target for clipboard writes on non-secure origins. -->
+<textarea id="copy-fallback" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
